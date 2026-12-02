@@ -1,0 +1,39 @@
+{
+  "name": "paseo-companion",
+  "version": "1.0.0",
+  "description": "Purely visual sidebar companion for Paseo with Whale Girl, Claude Girl, and Gemini Girl.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rapidhere121345/paseo-companion.git"
+  },
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "OVERVIEW.*.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md",
+    "index.client.tsx",
+    "index.server.ts",
+    "client/",
+    "server/",
+    "shared/",
+    "assets/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "generate:assets": "python3 scripts/generate-assets.py"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.18.2",
+    "@tanstack/react-query": "^5.90.11",
+    "@types/node": "^22.10.0",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}

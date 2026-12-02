@@ -1,0 +1,60 @@
+{
+  "plugin": {
+    "title": "Paseo 陪伴伴侣"
+  },
+  "sidebar": {
+    "title": "陪伴伴侣"
+  },
+  "settings": {
+    "title": "陪伴伴侣",
+    "character": {
+      "sectionTitle": "角色",
+      "label": "当前角色",
+      "hint": "选择显示在侧栏顶部的陪伴角色。"
+    },
+    "behavior": {
+      "sectionTitle": "行为"
+    },
+    "animations": {
+      "label": "动画效果",
+      "hint": "启用眨眼、轻柔呼吸以及空闲时的随机动作。"
+    },
+    "celebrateCompletions": {
+      "label": "完成时欢呼",
+      "hint": "当一个前台回合正常完成时短暂欢呼。角色状态动作聚合所有已连接主机；完成欢呼来自提供此侧栏项的主机。"
+    },
+    "state": {
+      "loading": "正在加载陪伴伴侣设置...",
+      "errorTitle": "无法加载陪伴伴侣设置",
+      "reloadAction": "重新加载",
+      "invalidTitle": "已保存的陪伴伴侣设置无效",
+      "resetAction": "恢复默认设置",
+      "saving": "正在保存更改...",
+      "saveErrorTitle": "无法保存陪伴伴侣设置"
+    }
+  },
+  "characters": {
+    "whale-girl": {
+      "name": "鲸鱼娘",
+      "license": "MIT"
+    },
+    "claude-girl": {
+      "name": "Claude 娘",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "gemini-girl": {
+      "name": "Gemini 娘",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  },
+  "accessibility": {
+    "portraitLabel": "{{character}}，Paseo 陪伴伴侣。轻点可互动。",
+    "status": {
+      "permission": "等待权限确认",
+      "error": "Agent 需要关注（出错）",
+      "busy": "Agent 正在工作中",
+      "idle": "已就绪，空闲中",
+      "offline": "离线"
+    }
+  }
+}

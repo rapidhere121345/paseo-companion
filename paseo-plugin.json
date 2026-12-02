@@ -1,0 +1,19 @@
+{
+  "id": "paseo-companion",
+  "name": "Paseo Companion",
+  "description": "Purely visual sidebar companion with Whale Girl, Claude Girl, and Gemini Girl reacting to live agent status.",
+  "icon": "assets/icon.png",
+  "media": [
+    "assets/media/sidebar-header.png",
+    "assets/media/settings-screen.png"
+  ],
+  "translations": {
+    "zh-CN": {
+      "name": "Paseo 陪伴伴侣",
+      "description": "纯视觉侧栏陪伴伴侣，内置鲸鱼娘、Claude 娘与 Gemini 娘，随 Agent 实时状态切换表情与动作。"
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.18.2"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "plugin": {
+    "title": "Paseo Companion"
+  },
+  "sidebar": {
+    "title": "Companion"
+  },
+  "settings": {
+    "title": "Companion",
+    "character": {
+      "sectionTitle": "Character",
+      "label": "Active character",
+      "hint": "Choose which companion appears in the sidebar header."
+    },
+    "behavior": {
+      "sectionTitle": "Behavior"
+    },
+    "animations": {
+      "label": "Animations",
+      "hint": "Enable eye blinking, gentle breathing, and occasional idle poses."
+    },
+    "celebrateCompletions": {
+      "label": "Celebrate completions",
+      "hint": "Play a brief cheer when a foreground turn finishes cleanly. Live poses reflect all connected hosts; completion cheers come from the host serving this sidebar item."
+    },
+    "state": {
+      "loading": "Loading companion settings...",
+      "errorTitle": "Could not load companion settings",
+      "reloadAction": "Reload",
+      "invalidTitle": "Saved companion settings are invalid",
+      "resetAction": "Reset to defaults",
+      "saving": "Saving changes...",
+      "saveErrorTitle": "Could not save companion settings"
+    }
+  },
+  "characters": {
+    "whale-girl": {
+      "name": "Whale Girl",
+      "license": "MIT"
+    },
+    "claude-girl": {
+      "name": "Claude Girl",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "gemini-girl": {
+      "name": "Gemini Girl",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  },
+  "accessibility": {
+    "portraitLabel": "{{character}}, Paseo companion. Tap to interact.",
+    "status": {
+      "permission": "Waiting for permission",
+      "error": "Agent needs attention (error)",
+      "busy": "Agent is working",
+      "idle": "Ready and idle",
+      "offline": "Offline"
+    }
+  }
+}
