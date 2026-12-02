@@ -46,9 +46,9 @@ export const TIMING = {
   SHORT_WINDOW_HEIGHT: 640,
   SIZE_COMPACT: 96,
   SIZE_REGULAR: 120,
-  FALLBACK_INSERT_BELOW: 48,
-  FALLBACK_REMOVE_AT: 72,
+  HEADER_MIN_PADDING: 8,
   HEADER_SIBLING_GAP: 2,
+  SPACER_DEADBAND_PX: 2,
 } as const;
 
 /** Foreground non-closed agents contribute to the companion's aggregate status. */
@@ -203,25 +203,28 @@ export function shouldRunAmbient({
 }
 
 /**
- * Decides whether the header overlay needs a fallback spacer based on the header's
- * natural height (excluding the spacer and its sibling gap) with strict hysteresis.
+ * Computes the exact transparent spacer height needed so the sidebar header is at
+ * least `minHeaderHeight` tall without oscillating across layout passes.
  */
-export function resolveFallbackSpacer(
-  currentUsingFallback: boolean,
+export function resolveHeaderSpacerHeight(
+  currentSpacerHeight: number,
   measuredHeight: number,
-  fallbackHeight: number,
+  minHeaderHeight: number,
   siblingGap: number = TIMING.HEADER_SIBLING_GAP,
-): boolean {
+): number {
   if (!Number.isFinite(measuredHeight) || measuredHeight < 0) {
-    return currentUsingFallback;
+    return currentSpacerHeight;
   }
-  const naturalHeight = currentUsingFallback
-    ? Math.max(0, measuredHeight - fallbackHeight - siblingGap)
-    : measuredHeight;
-  if (!currentUsingFallback) {
-    return naturalHeight < TIMING.FALLBACK_INSERT_BELOW;
+  const activeGap = currentSpacerHeight > 0 ? siblingGap : 0;
+  const naturalHeight = Math.max(0, Math.round(measuredHeight - currentSpacerHeight - activeGap));
+  if (naturalHeight >= minHeaderHeight) {
+    return 0;
   }
-  return naturalHeight < TIMING.FALLBACK_REMOVE_AT;
+  const target = Math.max(0, Math.round(minHeaderHeight - naturalHeight - siblingGap));
+  if (Math.abs(target - currentSpacerHeight) <= TIMING.SPACER_DEADBAND_PX) {
+    return currentSpacerHeight;
+  }
+  return target;
 }
 
 /** Returns true only when eye blinking is safe and active for the current pose and frame readiness. */

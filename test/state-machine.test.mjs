@@ -414,28 +414,31 @@ describe("paseo-companion contracts, state machine & completion broadcaster", ()
       );
     });
 
-    it("toggles fallback spacer without oscillating across 0, 1, and multi-row headers", () => {
-      const fallback = 104; // e.g. 96 + 8
+    it("computes deficit spacer height with 1-step convergence across 0, 1, 2, and multi-row headers", () => {
+      const minHeader = 128; // 120 + 8
       const gap = 2;
 
-      // 0 rows hidden: 0 < 48 -> inserts spacer; after insert measures fallback -> stays true.
-      assert.equal(stateMachine.resolveFallbackSpacer(false, 0, fallback, gap), true);
-      assert.equal(stateMachine.resolveFallbackSpacer(true, fallback, fallback, gap), true);
+      // 0 rows: reserves 126px spacer; next layout measures 126 -> stays 126 (within deadband).
+      const s0 = stateMachine.resolveHeaderSpacerHeight(0, 0, minHeader, gap);
+      assert.equal(s0, 126);
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s0, s0, minHeader, gap), s0);
 
-      // 1 remaining row (32pt): 32 < 48 -> inserts spacer; after insert measures 32 + 2 + fallback -> stays true!
-      assert.equal(stateMachine.resolveFallbackSpacer(false, 32, fallback, gap), true);
-      assert.equal(stateMachine.resolveFallbackSpacer(true, 32 + gap + fallback, fallback, gap), true);
+      // 1 row (32pt): reserves 94px; next layout measures 32 + 2 + 94 = 128 -> fixed point!
+      const s1 = stateMachine.resolveHeaderSpacerHeight(0, 32, minHeader, gap);
+      assert.equal(s1, 94);
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s1, 32 + gap + s1, minHeader, gap), s1);
 
-      // 2 rows (64pt): natural height 64 is inside hysteresis band [48, 72) -> holds current state without flapping.
-      assert.equal(stateMachine.resolveFallbackSpacer(true, 64 + gap + fallback, fallback, gap), true);
-      assert.equal(stateMachine.resolveFallbackSpacer(false, 64, fallback, gap), false);
+      // 2 rows (68pt, user's desktop header): reserves 58px; next layout measures 68 + 2 + 58 = 128 -> fixed point!
+      const s2 = stateMachine.resolveHeaderSpacerHeight(0, 68, minHeader, gap);
+      assert.equal(s2, 58);
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s2, 68 + gap + s2, minHeader, gap), s2);
+      // Subpixel jitter (+/-1px) stays stable with no oscillation:
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s2, 68 + gap + s2 + 1, minHeader, gap), s2);
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s2, 68 + gap + s2 - 1, minHeader, gap), s2);
 
-      // 3+ rows (100pt): natural height 100 >= 72 -> removes spacer; after removal measures 100 >= 48 -> stays false!
-      assert.equal(stateMachine.resolveFallbackSpacer(true, 100 + gap + fallback, fallback, gap), false);
-      assert.equal(stateMachine.resolveFallbackSpacer(false, 100, fallback, gap), false);
-
-      // Back to 1 row (32pt) -> inserts spacer cleanly again.
-      assert.equal(stateMachine.resolveFallbackSpacer(false, 32, fallback, gap), true);
+      // 5+ rows (200pt): collapses spacer cleanly to 0 and stays 0!
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(s2, 200 + gap + s2, minHeader, gap), 0);
+      assert.equal(stateMachine.resolveHeaderSpacerHeight(0, 200, minHeader, gap), 0);
     });
   });
 

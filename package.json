@@ -1,6 +1,6 @@
 {
   "name": "paseo-companion",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Purely visual sidebar companion for Paseo with Whale Girl, Claude Girl, and Gemini Girl.",
   "license": "MIT",
   "repository": {

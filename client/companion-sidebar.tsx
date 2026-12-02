@@ -38,7 +38,7 @@ import {
   isEligibleForegroundAgent,
   resolveCompanionStatus,
   resolveCompletionRemainingMs,
-  resolveFallbackSpacer,
+  resolveHeaderSpacerHeight,
   resolvePairFrameKeys,
   resolvePortraitSize,
   resolveTapReaction,
@@ -158,24 +158,18 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
   const characterId = resolveCharacterId(settings.character);
   const assets = getCharacterAssets(characterId);
   const [artHeight, setArtHeight] = useState<number | null>(null);
-  const [useFallbackSpacer, setUseFallbackSpacer] = useState(false);
+  const [spacerHeight, setSpacerHeight] = useState<number>(0);
   const preferredSize = resolvePortraitSize(layout.compact, windowHeight);
-  const fallbackHeight = preferredSize + 8;
+  const minHeaderHeight = preferredSize + TIMING.HEADER_MIN_PADDING;
   // Reserve room for the mobile top-right sidebar close button when compact.
   const topInset = layout.compact ? 40 : 4;
-  const availableHeight = artHeight !== null ? Math.max(0, artHeight - topInset - 4) : preferredSize;
-  const size =
-    artHeight !== null && availableHeight < preferredSize
-      ? Math.max(44, Math.min(preferredSize, Math.max(0, artHeight - 8)))
-      : preferredSize;
+  const effectiveHeight = artHeight ?? minHeaderHeight;
   const compactNeedsCloseClearance =
-    layout.compact && artHeight !== null && artHeight < size + topInset + 4;
-  const topOffset =
-    artHeight !== null
-      ? compactNeedsCloseClearance
-        ? Math.max(4, Math.round((artHeight - size) / 2))
-        : Math.max(topInset, Math.round(topInset + (artHeight - topInset - size) / 2))
-      : topInset;
+    layout.compact && effectiveHeight < preferredSize + topInset + 4;
+  const size = Math.max(48, Math.min(preferredSize, Math.max(48, effectiveHeight - 8)));
+  const topOffset = compactNeedsCloseClearance
+    ? Math.max(4, Math.round((effectiveHeight - size) / 2))
+    : Math.max(topInset, Math.round(topInset + (effectiveHeight - topInset - size) / 2));
   const rightOffset = compactNeedsCloseClearance ? 44 : 10;
 
   const hosts = useHosts();
@@ -541,12 +535,12 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
 
   return (
     <>
-      {useFallbackSpacer ? (
+      {spacerHeight > 0 ? (
         <View
           pointerEvents="none"
           accessible={false}
           importantForAccessibility="no-hide-descendants"
-          style={{ height: fallbackHeight, flexShrink: 0 }}
+          style={{ height: spacerHeight, flexShrink: 0 }}
         />
       ) : null}
       <View
@@ -554,8 +548,8 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
         onLayout={(event) => {
           const nextHeight = event.nativeEvent.layout.height;
           setArtHeight((prev) => (prev === nextHeight ? prev : nextHeight));
-          setUseFallbackSpacer((current) =>
-            resolveFallbackSpacer(current, nextHeight, fallbackHeight),
+          setSpacerHeight((current) =>
+            resolveHeaderSpacerHeight(current, nextHeight, minHeaderHeight),
           );
         }}
         style={styles.headerOverlay}
