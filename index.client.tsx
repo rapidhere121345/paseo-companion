@@ -1,5 +1,5 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
-import { CompanionChatFooter, CompanionSidebar } from "./client/companion-sidebar";
+import { CompanionChatFooter } from "./client/companion-sidebar";
 import { messages } from "./client/i18n";
 import { CompanionSettingsScreen } from "./client/settings-screen";
 
@@ -11,12 +11,6 @@ type ClientWithChatFooter = PluginClientContext & {
 };
 
 export default function contribute(client: PluginClientContext) {
-  const removeSidebar = client.addSidebarHeaderItem({
-    id: "companion",
-    title: messages.message("sidebar.title"),
-    Component: CompanionSidebar,
-  });
-
   const addChatFooter = (client as ClientWithChatFooter).addChatFooterItem;
   const removeChatFooter =
     typeof addChatFooter === "function"
@@ -36,6 +30,5 @@ export default function contribute(client: PluginClientContext) {
   return () => {
     removeSettings();
     removeChatFooter();
-    removeSidebar();
   };
 }

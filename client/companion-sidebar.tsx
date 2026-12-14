@@ -534,8 +534,7 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
   const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
   const accessibilityValue = { text: statusText };
 
-  const isNativeMobileCompact =
-    (Platform.OS === "ios" || Platform.OS === "android") && Boolean(layout.compact);
+  const isCompact = Boolean(layout.compact);
   if (isNativeMobileCompact) {
     return null;
   }
@@ -672,7 +671,8 @@ const styles = StyleSheet.create({
   },
 });
 
-const CHAT_FOOTER_PORTRAIT_SIZE = 78;
+const CHAT_FOOTER_PORTRAIT_COMPACT_SIZE = 78;
+const CHAT_FOOTER_PORTRAIT_WIDE_SIZE = 88;
 
 export interface CompanionChatFooterProps {
   agentId: string;
@@ -688,8 +688,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const celebrateEnabled =
     settingsState.status === "ready" && settingsState.values.celebrateCompletions;
 
-  const isNativeMobileCompact =
-    (Platform.OS === "ios" || Platform.OS === "android") && Boolean(layout.compact);
+  const isCompact = Boolean(layout.compact);
 
   const agent = useAgent(agentId);
   const hosts = useHosts();
@@ -780,9 +779,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const pairKeys = resolvePairFrameKeys(basePose);
   const pairLoaded = Boolean(loadedFrames[pairKeys.open] && loadedFrames[pairKeys.closed]);
 
-  const blinkEligible =
-    isNativeMobileCompact &&
-    canBlink({
+  const blinkEligible = canBlink({
       animations: settings.animations,
       reduceMotion,
       appActive,
@@ -822,7 +819,6 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   }, [blinkEligible]);
 
   const shouldBreathe =
-    isNativeMobileCompact &&
     settings.animations &&
     !reduceMotion &&
     appActive &&
@@ -917,9 +913,10 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
     return sources;
   }, [assets]);
 
-  if (!isNativeMobileCompact) return null;
-
-  const size = CHAT_FOOTER_PORTRAIT_SIZE;
+  const size = isCompact ? CHAT_FOOTER_PORTRAIT_COMPACT_SIZE : CHAT_FOOTER_PORTRAIT_WIDE_SIZE;
+  const anchorHeight = isCompact ? 28 : 32;
+  const portraitTop = isCompact ? -10 : -12;
+  const portraitRight = isCompact ? 10 : 16;
   const activeFrameKey: FrameKey = temporaryPose
     ? temporaryPose.pose
     : blinkClosed && basePose !== "attention"
@@ -931,7 +928,11 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
 
   return (
-    <View testID="companion-chat-footer" pointerEvents="box-none" style={styles.chatFooterAnchor}>
+    <View
+      testID="companion-chat-footer"
+      pointerEvents="box-none"
+      style={[styles.chatFooterAnchor, { height: anchorHeight }]}
+    >
       {celebrateEnabled ? <CompletionSubscriptionBridge onEvent={handleCompletionEvent} /> : null}
       <Pressable
         accessibilityRole="button"
@@ -941,7 +942,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
         style={({ pressed }) => [
           styles.portraitButton,
           styles.chatFooterPortrait,
-          { width: size, height: size, opacity: pressed ? 0.92 : 1 },
+          { width: size, height: size, top: portraitTop, right: portraitRight, opacity: pressed ? 0.92 : 1 },
         ]}
       >
         <View
