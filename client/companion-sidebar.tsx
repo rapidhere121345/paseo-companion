@@ -534,11 +534,6 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
   const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
   const accessibilityValue = { text: statusText };
 
-  const isCompact = Boolean(layout.compact);
-  if (isNativeMobileCompact) {
-    return null;
-  }
-
   return (
     <>
       {spacerHeight > 0 ? (
