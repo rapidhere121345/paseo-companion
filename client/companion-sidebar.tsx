@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import type { PluginAgentSnapshot } from "@getpaseo/plugin";
 import {
+  useAgent,
   useAgents,
   useHosts,
   useSettings,
@@ -533,6 +534,12 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
   const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
   const accessibilityValue = { text: statusText };
 
+  const isNativeMobileCompact =
+    (Platform.OS === "ios" || Platform.OS === "android") && Boolean(layout.compact);
+  if (isNativeMobileCompact) {
+    return null;
+  }
+
   return (
     <>
       {spacerHeight > 0 ? (
@@ -652,4 +659,320 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
   },
+  chatFooterAnchor: {
+    height: 28,
+    overflow: "visible",
+    position: "relative",
+  },
+  chatFooterPortrait: {
+    position: "absolute",
+    right: 10,
+    top: -10,
+    zIndex: 2,
+  },
 });
+
+const CHAT_FOOTER_PORTRAIT_SIZE = 78;
+
+export interface CompanionChatFooterProps {
+  agentId: string;
+  layout: { compact: boolean; platform: string };
+}
+
+export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProps) {
+  const { t } = useTranslation(messages);
+  const settingsState = useSettings(companionSettings);
+  const settings: CompanionSettings =
+    settingsState.status === "ready" ? settingsState.values : DEFAULT_COMPANION_SETTINGS;
+  const characterId = resolveCharacterId(settings.character);
+  const celebrateEnabled =
+    settingsState.status === "ready" && settingsState.values.celebrateCompletions;
+
+  const isNativeMobileCompact =
+    (Platform.OS === "ios" || Platform.OS === "android") && Boolean(layout.compact);
+
+  const agent = useAgent(agentId);
+  const hosts = useHosts();
+  const onlineHostCount = useMemo(
+    () => hosts.filter((h) => h.status === "online").length,
+    [hosts],
+  );
+
+  const baseStatus = useMemo(() => {
+    if (!agent) {
+      return resolveCompanionStatus({ onlineHostCount, buckets: [] });
+    }
+    const bucket = classifyAgentBucket(agent);
+    return resolveCompanionStatus({
+      onlineHostCount: Math.max(1, onlineHostCount),
+      buckets: bucket ? [{ key: bucket, items: [{ key: agent.id }] }] : [],
+    });
+  }, [agent, onlineHostCount]);
+  const basePose = basePoseForStatus(baseStatus);
+
+  const [reduceMotion, setReduceMotion] = useState<boolean>(true);
+  const [appActive, setAppActive] = useState<boolean>(
+    () => AppState.currentState === "active",
+  );
+  const [temporaryPose, setTemporaryPose] = useState<TemporaryPose | null>(null);
+  const [blinkClosed, setBlinkClosed] = useState<boolean>(false);
+
+  const [loadedCharacter, setLoadedCharacter] = useState<{
+    id: CharacterId;
+    frames: Partial<Record<FrameKey, boolean>>;
+  }>(() => ({ id: characterId, frames: {} }));
+
+  const tempTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const acceptedTapCountRef = useRef<number>(0);
+  const completionStartedAtRef = useRef<number | null>(null);
+  const seenEventIdsRef = useRef<Set<string>>(new Set());
+  const breathProgress = useRef(new Animated.Value(0)).current;
+
+  const clearTempTimer = useCallback(() => {
+    if (tempTimerRef.current !== null) {
+      clearTimeout(tempTimerRef.current);
+      tempTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (active) setReduceMotion(Boolean(enabled));
+      })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => {
+      setReduceMotion(Boolean(enabled));
+    });
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (nextState: AppStateStatus) => {
+      setAppActive(nextState === "active");
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    setLoadedCharacter((prev) => (prev.id === characterId ? prev : { id: characterId, frames: {} }));
+    clearTempTimer();
+    completionStartedAtRef.current = null;
+    setTemporaryPose(null);
+    setBlinkClosed(false);
+  }, [characterId, clearTempTimer]);
+
+  const handleFrameLoaded = useCallback((loadedId: CharacterId, frameKey: FrameKey) => {
+    setLoadedCharacter((prev) => {
+      if (prev.id !== loadedId) return { id: loadedId, frames: { [frameKey]: true } };
+      if (prev.frames[frameKey]) return prev;
+      return { id: prev.id, frames: { ...prev.frames, [frameKey]: true } };
+    });
+  }, []);
+
+  const assets = useMemo(() => getCharacterAssets(characterId), [characterId]);
+  const loadedFrames = loadedCharacter.id === characterId ? loadedCharacter.frames : {};
+  const pairKeys = resolvePairFrameKeys(basePose);
+  const pairLoaded = Boolean(loadedFrames[pairKeys.open] && loadedFrames[pairKeys.closed]);
+
+  const blinkEligible =
+    isNativeMobileCompact &&
+    canBlink({
+      animations: settings.animations,
+      reduceMotion,
+      appActive,
+      basePose,
+      temporaryPose,
+      framesLoaded: pairLoaded,
+      online: baseStatus !== "offline",
+    });
+
+  useEffect(() => {
+    if (!blinkEligible) {
+      setBlinkClosed(false);
+      return;
+    }
+    let cancelled = false;
+    let waitTimer: ReturnType<typeof setTimeout> | null = null;
+    let closeTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleBlink = () => {
+      const delay = randomBetween(TIMING.BLINK_MIN_MS, TIMING.BLINK_MAX_MS);
+      waitTimer = setTimeout(() => {
+        if (cancelled) return;
+        setBlinkClosed(true);
+        closeTimer = setTimeout(() => {
+          if (cancelled) return;
+          setBlinkClosed(false);
+          scheduleBlink();
+        }, TIMING.BLINK_CLOSED_MS);
+      }, delay);
+    };
+    scheduleBlink();
+    return () => {
+      cancelled = true;
+      if (waitTimer !== null) clearTimeout(waitTimer);
+      if (closeTimer !== null) clearTimeout(closeTimer);
+      setBlinkClosed(false);
+    };
+  }, [blinkEligible]);
+
+  const shouldBreathe =
+    isNativeMobileCompact &&
+    settings.animations &&
+    !reduceMotion &&
+    appActive &&
+    baseStatus !== "offline";
+
+  useEffect(() => {
+    if (!shouldBreathe) {
+      breathProgress.stopAnimation();
+      breathProgress.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breathProgress, {
+          toValue: 1,
+          duration: BREATH_HALF_CYCLE_MS,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(breathProgress, {
+          toValue: 0,
+          duration: BREATH_HALF_CYCLE_MS,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => {
+      loop.stop();
+      breathProgress.setValue(0);
+    };
+  }, [shouldBreathe, breathProgress]);
+
+  useEffect(() => () => clearTempTimer(), [clearTempTimer]);
+
+  const handleCompletionEvent = useCallback(
+    (event: CompletionEvent) => {
+      if (!celebrateEnabled || !appActive || AppState.currentState !== "active") return;
+      if (seenEventIdsRef.current.has(event.eventId)) return;
+      seenEventIdsRef.current.add(event.eventId);
+      if (seenEventIdsRef.current.size > MAX_SEEN_EVENT_IDS) {
+        const oldest = seenEventIdsRef.current.values().next().value;
+        if (oldest !== undefined) seenEventIdsRef.current.delete(oldest);
+      }
+      if (baseStatus === "permission" || baseStatus === "error") return;
+      const { remainingMs, startedAtMs } = resolveCompletionRemainingMs(
+        nowMs(),
+        completionStartedAtRef.current,
+      );
+      if (remainingMs <= 0) return;
+      completionStartedAtRef.current = startedAtMs;
+      clearTempTimer();
+      setTemporaryPose({ kind: "completion", pose: "cheer" });
+      tempTimerRef.current = setTimeout(() => {
+        tempTimerRef.current = null;
+        completionStartedAtRef.current = null;
+        setTemporaryPose((current) => (current?.kind === "completion" ? null : current));
+      }, remainingMs);
+    },
+    [appActive, baseStatus, celebrateEnabled, clearTempTimer],
+  );
+
+  const handlePress = useCallback(() => {
+    const decision = resolveTapReaction(temporaryPose, acceptedTapCountRef.current);
+    if (!decision.accepted) return;
+    acceptedTapCountRef.current = decision.nextCount;
+    completionStartedAtRef.current = null;
+    clearTempTimer();
+    setTemporaryPose(decision.nextPose);
+    tempTimerRef.current = setTimeout(() => {
+      tempTimerRef.current = null;
+      setTemporaryPose((current) => (current?.kind === "tap" ? null : current));
+    }, TIMING.TAP_DURATION_MS);
+  }, [temporaryPose, clearTempTimer]);
+
+  const breathTranslateY = useMemo(
+    () => breathProgress.interpolate({ inputRange: [0, 1], outputRange: [0, -2.5] }),
+    [breathProgress],
+  );
+  const breathScale = useMemo(
+    () => breathProgress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.015] }),
+    [breathProgress],
+  );
+
+  const frameSources = useMemo(() => {
+    const sources = {} as Record<FrameKey, ImageSourcePropType>;
+    for (const key of ALL_FRAME_KEYS) {
+      sources[key] = { uri: assets[key] };
+    }
+    return sources;
+  }, [assets]);
+
+  if (!isNativeMobileCompact) return null;
+
+  const size = CHAT_FOOTER_PORTRAIT_SIZE;
+  const activeFrameKey: FrameKey = temporaryPose
+    ? temporaryPose.pose
+    : blinkClosed && basePose !== "attention"
+      ? pairKeys.closed
+      : pairKeys.open;
+
+  const characterName = t(`characters.${characterId}.name`);
+  const statusText = t(STATUS_A11Y_KEYS[baseStatus]);
+  const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
+
+  return (
+    <View testID="companion-chat-footer" pointerEvents="box-none" style={styles.chatFooterAnchor}>
+      {celebrateEnabled ? <CompletionSubscriptionBridge onEvent={handleCompletionEvent} /> : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={{ text: statusText }}
+        onPress={handlePress}
+        style={({ pressed }) => [
+          styles.portraitButton,
+          styles.chatFooterPortrait,
+          { width: size, height: size, opacity: pressed ? 0.92 : 1 },
+        ]}
+      >
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.portraitFrame, { width: size, height: size }]}
+        >
+          <Animated.View
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.breathingContainer,
+              {
+                width: size,
+                height: size,
+                transform: [{ translateY: breathTranslateY }, { scale: breathScale }],
+              },
+            ]}
+          >
+            {ALL_FRAME_KEYS.map((frameKey) => (
+              <PortraitLayer
+                key={frameKey}
+                characterId={characterId}
+                frameKey={frameKey}
+                source={frameSources[frameKey]}
+                size={size}
+                visible={frameKey === activeFrameKey}
+                onFrameLoaded={handleFrameLoaded}
+              />
+            ))}
+          </Animated.View>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
