@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
 });
 
 const CHAT_FOOTER_PORTRAIT_COMPACT_SIZE = 78;
-const CHAT_FOOTER_PORTRAIT_WIDE_SIZE = 102;
+const CHAT_FOOTER_PORTRAIT_WIDE_SIZE = 118;
 
 export interface CompanionChatFooterProps {
   agentId: string;
@@ -909,8 +909,8 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   }, [assets]);
 
   const size = isCompact ? CHAT_FOOTER_PORTRAIT_COMPACT_SIZE : CHAT_FOOTER_PORTRAIT_WIDE_SIZE;
-  const anchorHeight = isCompact ? 28 : 40;
-  const portraitTop = isCompact ? -10 : -16;
+  const anchorHeight = isCompact ? 28 : 52;
+  const portraitTop = isCompact ? -10 : -20;
   const portraitRight = isCompact ? 10 : 16;
   const activeFrameKey: FrameKey = temporaryPose
     ? temporaryPose.pose
