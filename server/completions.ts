@@ -6,7 +6,7 @@ import type { CompletionEvent } from "../shared/completions";
 export type CompletionEmit = (event: CompletionEvent) => void | Promise<void>;
 
 export interface CompletionTurnAfterPayload {
-  agent: Pick<PluginHookAgent, "background">;
+  agent: Pick<PluginHookAgent, "background"> & { id?: string };
   outcome: PluginTurnOutcome;
 }
 
@@ -43,6 +43,7 @@ export class CompletionBroadcaster {
     const event: CompletionEvent = {
       eventId: this.generateId(),
       timestamp: this.now(),
+      ...(typeof agent.id === "string" && agent.id.length > 0 ? { agentId: agent.id } : {}),
     };
     for (const entry of [...this.subscribers]) {
       try {

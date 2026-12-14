@@ -70,6 +70,7 @@ export function classifyAgentBucket(agent: AgentStatusInput): AgentStatusBucket 
   if (
     agent.status === "running" ||
     agent.status === "initializing" ||
+    agent.status === "waiting" ||
     (agent.backgroundWork?.count ?? 0) > 0
   ) {
     return "busy";

@@ -7,6 +7,7 @@ export const companionCompletions = defineSubscription({
   event: z.object({
     eventId: z.string(),
     timestamp: z.number(),
+    agentId: z.string().optional(),
   }),
 });
 

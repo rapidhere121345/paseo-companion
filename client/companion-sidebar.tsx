@@ -762,9 +762,10 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
     setLoadedCharacter((prev) => (prev.id === characterId ? prev : { id: characterId, frames: {} }));
     clearTempTimer();
     completionStartedAtRef.current = null;
+    acceptedTapCountRef.current = 0;
     setTemporaryPose(null);
     setBlinkClosed(false);
-  }, [characterId, clearTempTimer]);
+  }, [characterId, agentId, clearTempTimer]);
 
   const handleFrameLoaded = useCallback((loadedId: CharacterId, frameKey: FrameKey) => {
     setLoadedCharacter((prev) => {
@@ -861,6 +862,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const handleCompletionEvent = useCallback(
     (event: CompletionEvent) => {
       if (!celebrateEnabled || !appActive || AppState.currentState !== "active") return;
+      if (event.agentId && event.agentId !== agentId) return;
       if (seenEventIdsRef.current.has(event.eventId)) return;
       seenEventIdsRef.current.add(event.eventId);
       if (seenEventIdsRef.current.size > MAX_SEEN_EVENT_IDS) {
@@ -882,7 +884,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
         setTemporaryPose((current) => (current?.kind === "completion" ? null : current));
       }, remainingMs);
     },
-    [appActive, baseStatus, celebrateEnabled, clearTempTimer],
+    [agentId, appActive, baseStatus, celebrateEnabled, clearTempTimer],
   );
 
   const handlePress = useCallback(() => {
