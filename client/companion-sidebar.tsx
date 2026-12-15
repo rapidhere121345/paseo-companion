@@ -1,11 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  Animated,
   AppState,
-  Easing,
   Image,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -62,7 +59,6 @@ const ALL_FRAME_KEYS: readonly FrameKey[] = [
 
 const EMPTY_SUBSCRIPTION_INPUT = {} as const;
 const MAX_SEEN_EVENT_IDS = 256;
-const BREATH_HALF_CYCLE_MS = 1700;
 
 const STATUS_A11Y_KEYS: Record<
   CompanionStatus,
@@ -215,8 +211,6 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
   const seenEventIdsRef = useRef<Set<string>>(new Set());
   const hasRunAmbientInIdleRef = useRef<boolean>(false);
   const ambientNextPoseRef = useRef<"react" | "cheer">("react");
-
-  const breathProgress = useRef(new Animated.Value(0)).current;
 
   const clearTempTimer = useCallback(() => {
     if (tempTimerRef.current !== null) {
@@ -461,60 +455,6 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
     };
   }, [blinkAllowed]);
 
-  const shouldBreathe =
-    baseStatus === "idle" &&
-    settings.animations &&
-    !reduceMotion &&
-    appActive &&
-    temporaryPose === null;
-
-  useEffect(() => {
-    if (!shouldBreathe) {
-      breathProgress.setValue(0);
-      return;
-    }
-    const useNativeDriver = Platform.OS !== "web";
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breathProgress, {
-          toValue: 1,
-          duration: BREATH_HALF_CYCLE_MS,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver,
-        }),
-        Animated.timing(breathProgress, {
-          toValue: 0,
-          duration: BREATH_HALF_CYCLE_MS,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => {
-      loop.stop();
-      breathProgress.setValue(0);
-    };
-  }, [shouldBreathe, breathProgress]);
-
-  const breathTranslateY = useMemo(
-    () =>
-      breathProgress.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0, -2.5],
-      }),
-    [breathProgress],
-  );
-
-  const breathScale = useMemo(
-    () =>
-      breathProgress.interpolate({
-        inputRange: [0, 1],
-        outputRange: [1, 1.015],
-      }),
-    [breathProgress],
-  );
-
   const frameSources = useMemo(() => {
     const sources = {} as Record<FrameKey, ImageSourcePropType>;
     for (const key of ALL_FRAME_KEYS) {
@@ -588,7 +528,7 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
                 importantForAccessibility="no-hide-descendants"
                 style={[styles.portraitFrame, { width: size, height: size }]}
               >
-                <Animated.View
+                <View
                   accessible={false}
                   importantForAccessibility="no-hide-descendants"
                   style={[
@@ -596,7 +536,6 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
                     {
                       width: size,
                       height: size,
-                      transform: [{ translateY: breathTranslateY }, { scale: breathScale }],
                     },
                   ]}
                 >
@@ -611,7 +550,7 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
                       onFrameLoaded={handleFrameLoaded}
                     />
                   ))}
-                </Animated.View>
+                </View>
               </View>
             </Pressable>
           </View>
@@ -720,7 +659,6 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const acceptedTapCountRef = useRef<number>(0);
   const completionStartedAtRef = useRef<number | null>(null);
   const seenEventIdsRef = useRef<Set<string>>(new Set());
-  const breathProgress = useRef(new Animated.Value(0)).current;
 
   const clearTempTimer = useCallback(() => {
     if (tempTimerRef.current !== null) {
@@ -813,41 +751,6 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
     };
   }, [blinkEligible]);
 
-  const shouldBreathe =
-    settings.animations &&
-    !reduceMotion &&
-    appActive &&
-    baseStatus !== "offline";
-
-  useEffect(() => {
-    if (!shouldBreathe) {
-      breathProgress.stopAnimation();
-      breathProgress.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breathProgress, {
-          toValue: 1,
-          duration: BREATH_HALF_CYCLE_MS,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(breathProgress, {
-          toValue: 0,
-          duration: BREATH_HALF_CYCLE_MS,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => {
-      loop.stop();
-      breathProgress.setValue(0);
-    };
-  }, [shouldBreathe, breathProgress]);
-
   useEffect(() => () => clearTempTimer(), [clearTempTimer]);
 
   const handleCompletionEvent = useCallback(
@@ -890,15 +793,6 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
       setTemporaryPose((current) => (current?.kind === "tap" ? null : current));
     }, TIMING.TAP_DURATION_MS);
   }, [temporaryPose, clearTempTimer]);
-
-  const breathTranslateY = useMemo(
-    () => breathProgress.interpolate({ inputRange: [0, 1], outputRange: [0, -2.5] }),
-    [breathProgress],
-  );
-  const breathScale = useMemo(
-    () => breathProgress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.015] }),
-    [breathProgress],
-  );
 
   const frameSources = useMemo(() => {
     const sources = {} as Record<FrameKey, ImageSourcePropType>;
@@ -945,7 +839,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
           importantForAccessibility="no-hide-descendants"
           style={[styles.portraitFrame, { width: size, height: size }]}
         >
-          <Animated.View
+          <View
             accessible={false}
             importantForAccessibility="no-hide-descendants"
             style={[
@@ -953,7 +847,6 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
               {
                 width: size,
                 height: size,
-                transform: [{ translateY: breathTranslateY }, { scale: breathScale }],
               },
             ]}
           >
@@ -968,7 +861,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
                 onFrameLoaded={handleFrameLoaded}
               />
             ))}
-          </Animated.View>
+          </View>
         </View>
       </Pressable>
     </View>
