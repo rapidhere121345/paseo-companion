@@ -18,8 +18,8 @@ listed below.
     `whale-idle-closed.png` and `dsh-whale-state-thinking-closed.png`)
   - `client/assets/whale-girl.generated.ts` (256x256 optimized client frames)
   - `assets/icon.png` (derived from `assets/whale-girl/whale-idle-open.png`)
-  - `assets/media/sidebar-header.png` (sidebar listing screenshot depicting Whale Girl)
-  - The Whale Girl preview depicted in `assets/media/settings-screen.png`
+  - `assets/media/chat-footer.png` and `assets/media/chat-footer-zh-CN.png` (chat footer listing screenshots depicting Whale Girl)
+  - The Whale Girl preview depicted in `assets/media/settings-screen.png` and `assets/media/settings-screen-zh-CN.png`
 
 ## 2. Claude Girl (`claude-girl`)
 
@@ -37,7 +37,7 @@ listed below.
     `claude-idle-closed.png` and `claude-state-thinking-closed.png` preserving
     byte-identical alpha channels with their open frames
   - `client/assets/claude-girl.generated.ts` (256x256 optimized client frames)
-  - The Claude Girl preview depicted in `assets/media/settings-screen.png`
+  - The Claude Girl preview depicted in `assets/media/settings-screen.png` and `assets/media/settings-screen-zh-CN.png`
 - **Conditions**: Attribution required; **non-commercial use only**; derivatives
   must be shared under CC BY-NC-SA 4.0.
 
@@ -56,7 +56,7 @@ listed below.
     `gemini-state-thinking-closed.png`) preserving byte-identical alpha
     channels with their open frames
   - `client/assets/gemini-girl.generated.ts` (256x256 optimized client frames)
-  - The Gemini Girl preview depicted in `assets/media/settings-screen.png`
+  - The Gemini Girl preview depicted in `assets/media/settings-screen.png` and `assets/media/settings-screen-zh-CN.png`
 - **Conditions**: Attribution required; **non-commercial use only**; derivatives
   must be shared under CC BY-NC-SA 4.0.
 

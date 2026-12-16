@@ -1,27 +1,27 @@
 {
   "plugin": {
-    "title": "Paseo 陪伴伴侣"
+    "title": "Paseo 桌宠"
   },
   "sidebar": {
-    "title": "陪伴伴侣"
+    "title": "桌宠"
   },
   "settings": {
-    "title": "陪伴伴侣",
+    "title": "桌宠",
     "character": {
       "sectionTitle": "角色",
       "label": "当前角色",
-      "hint": "选择显示在侧栏顶部的陪伴角色。"
+      "hint": "选择显示在对话底部的陪伴角色。"
     },
     "behavior": {
       "sectionTitle": "行为"
     },
     "animations": {
       "label": "动画效果",
-      "hint": "启用眨眼、轻柔呼吸以及空闲时的随机动作。"
+      "hint": "在角色活跃时启用眨眼动画（人物保持静止不晃动）。"
     },
     "celebrateCompletions": {
       "label": "完成时欢呼",
-      "hint": "当一个前台回合正常完成时短暂欢呼。角色状态动作聚合所有已连接主机；完成欢呼来自提供此侧栏项的主机。"
+      "hint": "当前对话的前台回合正常完成时，短暂触发欢呼动作。"
     },
     "state": {
       "loading": "正在加载陪伴伴侣设置...",
@@ -48,7 +48,7 @@
     }
   },
   "accessibility": {
-    "portraitLabel": "{{character}}，Paseo 陪伴伴侣。轻点可互动。",
+    "portraitLabel": "{{character}}，Paseo 桌宠。轻点可互动。",
     "status": {
       "permission": "等待权限确认",
       "error": "Agent 需要关注（出错）",

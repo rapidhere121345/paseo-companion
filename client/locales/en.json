@@ -10,18 +10,18 @@
     "character": {
       "sectionTitle": "Character",
       "label": "Active character",
-      "hint": "Choose which companion appears in the sidebar header."
+      "hint": "Choose which companion appears at the bottom of each chat."
     },
     "behavior": {
       "sectionTitle": "Behavior"
     },
     "animations": {
       "label": "Animations",
-      "hint": "Enable eye blinking, gentle breathing, and occasional idle poses."
+      "hint": "Enable eye blinking animations while the companion is active."
     },
     "celebrateCompletions": {
       "label": "Celebrate completions",
-      "hint": "Play a brief cheer when a foreground turn finishes cleanly. Live poses reflect all connected hosts; completion cheers come from the host serving this sidebar item."
+      "hint": "Play a brief cheer when the current conversation's foreground turn finishes cleanly."
     },
     "state": {
       "loading": "Loading companion settings...",

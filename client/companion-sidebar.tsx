@@ -756,7 +756,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const handleCompletionEvent = useCallback(
     (event: CompletionEvent) => {
       if (!celebrateEnabled || !appActive || AppState.currentState !== "active") return;
-      if (event.agentId && event.agentId !== agentId) return;
+      if (!event.agentId || event.agentId !== agentId) return;
       if (seenEventIdsRef.current.has(event.eventId)) return;
       seenEventIdsRef.current.add(event.eventId);
       if (seenEventIdsRef.current.size > MAX_SEEN_EVENT_IDS) {

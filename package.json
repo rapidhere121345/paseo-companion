@@ -1,7 +1,20 @@
 {
   "name": "paseo-companion",
-  "version": "2.1.0",
-  "description": "Purely visual sidebar companion for Paseo with Whale Girl, Claude Girl, and Gemini Girl.",
+  "version": "2.2.0",
+  "description": "Chat companion and desktop pet for Paseo with Whale Girl, Claude Girl, and Gemini Girl reacting to live per-conversation agent status.",
+  "keywords": [
+    "paseo",
+    "paseo-plugin",
+    "companion",
+    "desktop-pet",
+    "chat-pet",
+    "mascot",
+    "anime",
+    "whale-girl",
+    "claude-girl",
+    "gemini-girl",
+    "chat-footer"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

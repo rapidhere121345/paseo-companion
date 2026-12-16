@@ -1,16 +1,20 @@
 {
   "id": "paseo-companion",
   "name": "Paseo Companion",
-  "description": "Purely visual sidebar companion with Whale Girl, Claude Girl, and Gemini Girl reacting to live agent status.",
+  "description": "Chat companion and desktop pet for Paseo — Whale Girl, Claude Girl, and Gemini Girl react live to each conversation's agent status.",
   "icon": "assets/icon.png",
   "media": [
-    "assets/media/sidebar-header.png",
+    "assets/media/chat-footer.png",
     "assets/media/settings-screen.png"
   ],
   "translations": {
     "zh-CN": {
-      "name": "Paseo 陪伴伴侣",
-      "description": "纯视觉侧栏陪伴伴侣，内置鲸鱼娘、Claude 娘与 Gemini 娘，随 Agent 实时状态切换表情与动作。"
+      "name": "Paseo 桌宠",
+      "description": "在 Paseo 对话底部显示聊天桌宠，随当前 Agent 状态切换表情和动作。可选择鲸鱼娘、Claude 娘或 Gemini 娘。",
+      "media": [
+        "assets/media/chat-footer-zh-CN.png",
+        "assets/media/settings-screen-zh-CN.png"
+      ]
     }
   },
   "requirements": {
