@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
   chatFooterPortrait: {
     position: "absolute",
     right: 10,
-    top: -10,
+    top: 14,
     zIndex: 2,
   },
 });
@@ -804,7 +804,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
 
   const size = isCompact ? CHAT_FOOTER_PORTRAIT_COMPACT_SIZE : CHAT_FOOTER_PORTRAIT_WIDE_SIZE;
   const anchorHeight = isCompact ? 28 : 52;
-  const portraitTop = isCompact ? -10 : -20;
+  const portraitTop = isCompact ? 14 : 28;
   const portraitRight = isCompact ? 10 : 16;
   const activeFrameKey: FrameKey = temporaryPose
     ? temporaryPose.pose
