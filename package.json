@@ -1,19 +1,21 @@
 {
   "name": "paseo-companion",
-  "version": "2.2.1",
-  "description": "Chat companion and desktop pet for Paseo with Whale Girl, Claude Girl, and Gemini Girl reacting to live per-conversation agent status.",
+  "version": "2.3.0",
+  "description": "This Paseo desktop pet shows when your agent is working or needs approval, with editor effects on desktop and web and a chat companion on iOS and Android.",
   "keywords": [
     "paseo",
     "paseo-plugin",
-    "companion",
+    "paseo-companion",
     "desktop-pet",
-    "chat-pet",
-    "mascot",
-    "anime",
+    "chat-companion",
+    "agent-status",
+    "coding-agent",
+    "composer-effects",
     "whale-girl",
     "claude-girl",
     "gemini-girl",
-    "chat-footer"
+    "桌宠",
+    "聊天助手"
   ],
   "license": "MIT",
   "repository": {
@@ -27,6 +29,7 @@
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
+    "README.zh-CN.md",
     "index.client.tsx",
     "index.server.ts",
     "client/",

@@ -10,27 +10,55 @@
     "character": {
       "sectionTitle": "角色",
       "label": "当前角色",
-      "hint": "选择显示在对话底部的陪伴角色。"
+      "hint": "所选角色会跟随每个对话的 Agent 状态切换表情。"
     },
     "behavior": {
       "sectionTitle": "行为"
     },
+    "insideComposer": {
+      "label": "紧凑布局",
+      "hint": "将角色放进输入框。关闭后，角色会回到对话末尾。"
+    },
     "animations": {
       "label": "动画效果",
-      "hint": "在角色活跃时启用眨眼动画（人物保持静止不晃动）。"
+      "hint": "控制眨眼和特效动画。开启系统减少动态效果时保持静止。",
+      "nativeHint": "控制眨眼。系统开启减弱动态效果时暂停眨眼，仍可点击互动。"
     },
     "celebrateCompletions": {
       "label": "完成时欢呼",
-      "hint": "当前对话的前台回合正常完成时，短暂触发欢呼动作。"
+      "hint": "当前对话正常完成一轮回复时，角色会短暂欢呼。"
     },
     "state": {
-      "loading": "正在加载陪伴伴侣设置...",
+      "loading": "正在加载桌宠设置…",
       "errorTitle": "无法加载陪伴伴侣设置",
       "reloadAction": "重新加载",
-      "invalidTitle": "已保存的陪伴伴侣设置无效",
+      "invalidTitle": "已保存的桌宠设置无效",
       "resetAction": "恢复默认设置",
       "saving": "正在保存更改...",
       "saveErrorTitle": "无法保存陪伴伴侣设置"
+    },
+    "appearance": {
+      "title": "外观",
+      "size": "陪伴娘大小",
+      "effect": "特效",
+      "hint": "仅保存在本设备。",
+      "small": "小",
+      "medium": "中",
+      "large": "大",
+      "xl": "特大",
+      "off": "关闭",
+      "waves": "波纹",
+      "snow": "飘雪",
+      "reset": "恢复默认外观",
+      "preview": "实时预览",
+      "prompt": "给 Agent 发送消息…",
+      "idle": "空闲",
+      "running": "运行",
+      "permission": "审批",
+      "complete": "完成",
+      "nativeSupport": "角色随对话末尾滚动。输入框内显示、波纹和飘雪仅适用于桌面端和网页端。",
+      "webSupport": "桌面端和网页端支持输入框内显示、波纹和飘雪。原生 App 在对话末尾显示角色。",
+      "resetSize": "恢复默认大小（大）"
     }
   },
   "characters": {

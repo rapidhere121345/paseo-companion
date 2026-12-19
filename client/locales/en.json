@@ -10,27 +10,55 @@
     "character": {
       "sectionTitle": "Character",
       "label": "Active character",
-      "hint": "Choose which companion appears at the bottom of each chat."
+      "hint": "Your character reacts to the agent in each chat."
     },
     "behavior": {
       "sectionTitle": "Behavior"
     },
+    "insideComposer": {
+      "label": "Compact layout",
+      "hint": "Show the character inside the editor. Turn off to use the chat footer."
+    },
     "animations": {
       "label": "Animations",
-      "hint": "Enable eye blinking animations while the companion is active."
+      "hint": "Animate blinking and effects. Respects your device’s reduced motion setting.",
+      "nativeHint": "Enable blinking unless Reduce Motion is on. Tap reactions still work."
     },
     "celebrateCompletions": {
       "label": "Celebrate completions",
-      "hint": "Play a brief cheer when the current conversation's foreground turn finishes cleanly."
+      "hint": "Cheer briefly when the agent finishes a reply successfully."
     },
     "state": {
-      "loading": "Loading companion settings...",
+      "loading": "Loading companion settings…",
       "errorTitle": "Could not load companion settings",
       "reloadAction": "Reload",
       "invalidTitle": "Saved companion settings are invalid",
       "resetAction": "Reset to defaults",
       "saving": "Saving changes...",
       "saveErrorTitle": "Could not save companion settings"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "size": "Companion size",
+      "effect": "Effects",
+      "hint": "Saved on this device.",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "xl": "XL",
+      "off": "Off",
+      "waves": "Wave",
+      "snow": "Snow",
+      "reset": "Reset appearance",
+      "preview": "Live preview",
+      "prompt": "Message the agent…",
+      "idle": "Idle",
+      "running": "Running",
+      "permission": "Approval",
+      "complete": "Done",
+      "nativeSupport": "Your pet scrolls with the chat. In-editor placement, Wave and Snow are available on desktop and web only.",
+      "webSupport": "Desktop and web support Wave and Snow in the editor. Native mobile apps show the pet at the end of the chat.",
+      "resetSize": "Reset size to Large"
     }
   },
   "characters": {

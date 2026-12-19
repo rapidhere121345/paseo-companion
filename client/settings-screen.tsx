@@ -1,6 +1,8 @@
+import { AppearancePreview } from "./appearance-preview";
 import { useMemo } from "react";
 import {
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -24,13 +26,14 @@ import {
   resolveCharacterId,
   type CharacterId,
 } from "../shared/characters";
-import { companionSettings } from "../shared/settings";
+import { currentEffect, SIZES, EFFECTS } from "../shared/appearance";
+import { companionSettings, DEFAULT_COMPANION_SETTINGS } from "../shared/settings";
 import { CHARACTER_ASSETS } from "./assets/index";
 import { messages } from "./i18n";
 
 const PREVIEW_SIZE = 64;
 
-export function CompanionSettingsScreen({ theme }: PluginSurfaceProps) {
+export function CompanionSettingsScreen({ theme, layout }: PluginSurfaceProps) {
   const { t } = useTranslation(messages);
   const settingsState = useSettings(companionSettings);
 
@@ -97,6 +100,62 @@ export function CompanionSettingsScreen({ theme }: PluginSurfaceProps) {
   const { values, revision, saving, saveError, save, reload } = settingsState;
   const activeCharacter = resolveCharacterId(values.character);
 
+  const native = Platform.OS === "ios" || Platform.OS === "android";
+  const effect = currentEffect(values);
+  function choices<T extends (typeof SIZES)[number] | (typeof EFFECTS)[number]>(
+    options: readonly T[],
+    selected: T,
+    onSelect: (value: T) => void,
+  ) {
+    return (
+      <View style={styles.choices} accessibilityRole="radiogroup">
+        {options.map((id) => {
+          const active = selected === id;
+          const key: (typeof SIZES)[number] | (typeof EFFECTS)[number] = id;
+          const label = t(
+            `settings.appearance.${key as (typeof SIZES)[number] | (typeof EFFECTS)[number]}`,
+          );
+          return (
+            <Pressable
+              key={id}
+              accessibilityRole="radio"
+              accessibilityLabel={label}
+              accessibilityState={{ checked: active, disabled: saving }}
+              disabled={saving}
+              onPress={() => {
+                if (!active) onSelect(id);
+              }}
+              style={({ pressed }) => [
+                styles.choice,
+                {
+                  backgroundColor: active
+                    ? theme.colors.surface2
+                    : theme.colors.surface1,
+                  borderColor: active
+                    ? theme.colors.accent
+                    : theme.colors.border,
+                  opacity: saving ? 0.6 : pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  fontSize: 13,
+                  textAlign: "center",
+                  fontWeight: active ? "700" : "400",
+                  color: theme.colors.foreground,
+                }}
+              >
+                {active ? "✓ " : ""}
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+
   const handleSelectCharacter = (nextCharacter: CharacterId) => {
     if (saving || nextCharacter === activeCharacter) {
       return;
@@ -144,8 +203,12 @@ export function CompanionSettingsScreen({ theme }: PluginSurfaceProps) {
                   style={({ pressed }) => [
                     styles.characterCard,
                     {
-                      backgroundColor: selected ? theme.colors.surface2 : theme.colors.surface1,
-                      borderColor: selected ? theme.colors.accent : theme.colors.border,
+                      backgroundColor: selected
+                        ? theme.colors.surface2
+                        : theme.colors.surface1,
+                      borderColor: selected
+                        ? theme.colors.accent
+                        : theme.colors.border,
                       borderWidth: selected ? 2 : 1,
                       opacity: saving ? 0.6 : pressed ? 0.88 : 1,
                     },
@@ -173,7 +236,10 @@ export function CompanionSettingsScreen({ theme }: PluginSurfaceProps) {
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={[styles.characterLicense, { color: theme.colors.foregroundMuted }]}
+                    style={[
+                      styles.characterLicense,
+                      { color: theme.colors.foregroundMuted },
+                    ]}
                   >
                     {license}
                   </Text>
@@ -184,17 +250,82 @@ export function CompanionSettingsScreen({ theme }: PluginSurfaceProps) {
         </SettingsCard>
       </SettingsSection>
 
+      <SettingsSection title={t("settings.appearance.title")}>
+        <SettingsCard>
+          <AppearancePreview values={values} theme={theme} compact={layout.compact} />
+          <Text style={{ color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 19, paddingHorizontal: 14, paddingBottom: 10 }}>
+            {t(native ? "settings.appearance.nativeSupport" : "settings.appearance.webSupport")}
+          </Text>
+          <SettingsRow
+            label={t("settings.appearance.size")}
+            hint={t("settings.appearance.hint")}
+          />
+          {choices(
+            SIZES,
+            values.size,
+            (size) => void save({ ...values, size }, revision),
+          )}
+          {!native && (
+            <>
+              <SettingsRow label={t("settings.appearance.effect")} />
+              {choices(
+                EFFECTS,
+                effect,
+                (next) =>
+                  void save(
+                    { ...values, effect: next, composerGlow: next !== "off" },
+                    revision,
+                  ),
+              )}
+            </>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            disabled={saving}
+            onPress={() =>
+              void save(
+                {
+                  ...values,
+                  size: DEFAULT_COMPANION_SETTINGS.size,
+                  ...(!native && {
+                    effect: DEFAULT_COMPANION_SETTINGS.effect,
+                    composerGlow: DEFAULT_COMPANION_SETTINGS.composerGlow,
+                  }),
+                },
+                revision,
+              )
+            }
+            style={{ padding: 14, alignItems: "center" }}
+          >
+            <Text style={{ color: theme.colors.foreground }}>
+              {t(native ? "settings.appearance.resetSize" : "settings.appearance.reset")}
+            </Text>
+          </Pressable>
+        </SettingsCard>
+      </SettingsSection>
+
       <SettingsSection title={t("settings.behavior.sectionTitle")}>
         <SettingsCard>
           <SettingsSwitch
             label={t("settings.animations.label")}
-            hint={t("settings.animations.hint")}
+            hint={t(native ? "settings.animations.nativeHint" : "settings.animations.hint")}
             value={values.animations}
             disabled={saving}
             onValueChange={(next) => {
               void save({ ...values, animations: next }, revision);
             }}
           />
+          {!native && (
+            <SettingsSwitch
+              label={t("settings.insideComposer.label")}
+              hint={t("settings.insideComposer.hint")}
+              value={values.insideComposer}
+              disabled={saving}
+              onValueChange={(next) => {
+                void save({ ...values, insideComposer: next }, revision);
+              }}
+            />
+          )}
           <SettingsSwitch
             label={t("settings.celebrateCompletions.label")}
             hint={t("settings.celebrateCompletions.hint")}
@@ -214,6 +345,22 @@ const styles = StyleSheet.create({
   container: {
     paddingBottom: 24,
     gap: 16,
+  },
+  choices: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    padding: 12,
+  },
+  choice: {
+    flexGrow: 1,
+    flexBasis: 68,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingVertical: 8,
   },
   characterGrid: {
     flexDirection: "row",

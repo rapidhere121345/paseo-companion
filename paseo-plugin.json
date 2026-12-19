@@ -1,7 +1,7 @@
 {
   "id": "paseo-companion",
   "name": "Paseo Companion",
-  "description": "Chat companion and desktop pet for Paseo — Whale Girl, Claude Girl, and Gemini Girl react live to each conversation's agent status.",
+  "description": "This Paseo desktop pet shows when your agent is working or needs approval, with editor effects on desktop and web and a chat companion on iOS and Android.",
   "icon": "assets/icon.png",
   "media": [
     "assets/media/chat-footer.png",
@@ -10,7 +10,7 @@
   "translations": {
     "zh-CN": {
       "name": "Paseo 桌宠",
-      "description": "在 Paseo 对话底部显示聊天桌宠，随当前 Agent 状态切换表情和动作。可选择鲸鱼娘、Claude 娘或 Gemini 娘。",
+      "description": "Paseo 桌宠用表情提示 Agent 正在工作、需要审批或已完成回复，桌面端和网页端支持输入框波纹和飘雪，iOS 和 Android 原生 App 中的角色随对话滚动。",
       "media": [
         "assets/media/chat-footer-zh-CN.png",
         "assets/media/settings-screen-zh-CN.png"

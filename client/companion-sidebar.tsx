@@ -1,6 +1,10 @@
+import { currentEffect, portraitSize } from "../shared/appearance";
+import { dockPortrait } from "./portrait-dock";
+import { type GlowSignal, mountGlow, resolveGlowState } from "./composer-glow";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
+  Platform,
   AppState,
   Image,
   Pressable,
@@ -532,7 +536,7 @@ export function CompanionSidebar({ host, layout }: PluginSidebarItemProps) {
                   accessible={false}
                   importantForAccessibility="no-hide-descendants"
                   style={[
-                    styles.breathingContainer,
+                    styles.poseContainer,
                     {
                       width: size,
                       height: size,
@@ -584,7 +588,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  breathingContainer: {
+  poseContainer: {
     position: "relative",
   },
   frameImage: {
@@ -605,8 +609,6 @@ const styles = StyleSheet.create({
   },
 });
 
-const CHAT_FOOTER_PORTRAIT_COMPACT_SIZE = 78;
-const CHAT_FOOTER_PORTRAIT_WIDE_SIZE = 118;
 
 export interface CompanionChatFooterProps {
   agentId: string;
@@ -648,6 +650,20 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
     () => AppState.currentState === "active",
   );
   const [temporaryPose, setTemporaryPose] = useState<TemporaryPose | null>(null);
+  const anchor = useRef<View>(null);
+  const native = Platform.OS === "ios" || Platform.OS === "android";
+  const effect = currentEffect(settings);
+  const glowState = resolveGlowState(baseStatus, temporaryPose, agent?.status);
+  const glow = useRef<GlowSignal>({state:glowState});
+  useEffect(() => {
+    glow.current.state=glowState;
+    glow.current.refresh?.();
+  },[glowState]);
+  useEffect(() => {
+    if (native || effect === "off" || !appActive || !anchor.current) return;
+    return mountGlow(anchor.current, glow.current, reduceMotion || !settings.animations, effect);
+  }, [agentId, appActive, native, effect, reduceMotion, settings.animations]);
+
   const [blinkClosed, setBlinkClosed] = useState<boolean>(false);
 
   const [loadedCharacter, setLoadedCharacter] = useState<{
@@ -802,8 +818,17 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
     return sources;
   }, [assets]);
 
-  const size = isCompact ? CHAT_FOOTER_PORTRAIT_COMPACT_SIZE : CHAT_FOOTER_PORTRAIT_WIDE_SIZE;
-  const anchorHeight = isCompact ? 28 : 52;
+  const [docked, setDocked] = useState<HTMLImageElement | null>(null);
+  const tapRef = useRef(handlePress);
+  tapRef.current = handlePress;
+  useEffect(() => {
+    if (!native && settings.insideComposer && anchor.current) {
+      return dockPortrait(anchor.current, settings.size, () => tapRef.current(), setDocked);
+    }
+  }, [native, settings.insideComposer, settings.size, agentId]);
+  const size = portraitSize(settings.size, isCompact, native);
+  // Keep the original native footer footprint (28 / 52 pt at Large).
+  const anchorHeight = docked ? 0 : isCompact ? Math.max(18, size - 50) : Math.max(24, size - 66);
   const portraitTop = isCompact ? 14 : 28;
   const portraitRight = isCompact ? 10 : 16;
   const activeFrameKey: FrameKey = temporaryPose
@@ -816,8 +841,15 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
   const statusText = t(STATUS_A11Y_KEYS[baseStatus]);
   const accessibilityLabel = `${t("accessibility.portraitLabel", { character: characterName })} (${statusText})`;
 
+  useEffect(() => {
+    if (!docked) return;
+    docked.src = assets[activeFrameKey];
+    docked.parentElement?.setAttribute("aria-label", accessibilityLabel);
+  }, [docked, assets, activeFrameKey, accessibilityLabel]);
+
   return (
     <View
+      ref={anchor}
       testID="companion-chat-footer"
       pointerEvents="box-none"
       style={[styles.chatFooterAnchor, { height: anchorHeight }]}
@@ -831,6 +863,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
         style={({ pressed }) => [
           styles.portraitButton,
           styles.chatFooterPortrait,
+          docked && { display: "none" },
           { width: size, height: size, top: portraitTop, right: portraitRight, opacity: pressed ? 0.92 : 1 },
         ]}
       >
@@ -843,7 +876,7 @@ export function CompanionChatFooter({ agentId, layout }: CompanionChatFooterProp
             accessible={false}
             importantForAccessibility="no-hide-descendants"
             style={[
-              styles.breathingContainer,
+              styles.poseContainer,
               {
                 width: size,
                 height: size,

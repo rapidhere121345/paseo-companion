@@ -102,6 +102,10 @@ describe("paseo-companion contracts, state machine & completion broadcaster", ()
       assert.deepEqual(settings.DEFAULT_COMPANION_SETTINGS, {
         character: "whale-girl",
         animations: true,
+        insideComposer: true,
+        size: "large",
+        effect: "waves",
+        composerGlow: true,
         celebrateCompletions: true,
       });
       assert.equal(settings.companionSettings.id, "companion");
@@ -115,6 +119,10 @@ describe("paseo-companion contracts, state machine & completion broadcaster", ()
       assert.deepEqual(partial, {
         character: "gemini-girl",
         animations: false,
+        insideComposer: true,
+        size: "large",
+        effect: "waves",
+        composerGlow: true,
         celebrateCompletions: true,
       });
       assert.throws(() => settings.CompanionSettingsSchema.parse({ character: "invalid" }));
@@ -590,5 +598,109 @@ describe("paseo-companion contracts, state machine & completion broadcaster", ()
       );
       assert.equal(pushed.length, 1);
     });
+  });
+});
+
+describe("composer waves", () => {
+  const {resolveGlowState, mountGlow} = loadTsModule("client/composer-glow.ts");
+  const cheer = {kind:"completion",pose:"cheer"};
+  it("keeps attention and new turns ahead of celebrations", () => {
+    assert.equal(resolveGlowState("permission",cheer,"running"), "permission");
+    assert.equal(resolveGlowState("idle",cheer,"error"), "error");
+    assert.equal(resolveGlowState("busy",cheer,"running"), "running");
+    assert.equal(resolveGlowState("idle",cheer,"idle"), "complete");
+    assert.equal(resolveGlowState("busy",null,"idle"), "background");
+    assert.equal(resolveGlowState("idle",{kind:"tap",pose:"cheer"},"idle"), "idle");
+  });
+  it("skips native hosts and supports opting out on older settings", () => {
+    assert.equal(mountGlow({}, {state:"idle"}, false), undefined);
+    assert.equal(settings.CompanionSettingsSchema.parse({composerGlow:false}).composerGlow,false);
+  });
+});
+
+it("matches CSS round, squircle and elliptical corner profiles", () => {
+  const {cornerCurve} = loadTsModule("client/composer-glow.ts");
+  for (const [shape,n] of [["round",2],["superellipse(2)",4],["bevel",1]]) {
+    const points = cornerCurve(28,14,shape);
+    assert.deepEqual(points[0],{x:0,y:14});
+    assert.deepEqual(points.at(-1),{x:28,y:0});
+    for (const {x,y} of points) {
+      assert.ok(Math.abs((1-x/28)**n+(1-y/14)**n-1)<1e-9);
+    }
+  }
+});
+
+describe("appearance preferences", () => {
+  const { portraitSize, currentEffect, SIZES } = loadTsModule("shared/appearance.ts");
+  it("defaults to Large and Wave on web and respects explicit choices", () => {
+    const { EFFECTS } = loadTsModule("shared/appearance.ts");
+    assert.deepEqual(EFFECTS, ["off", "waves", "snow"]);
+    const defaults = settings.DEFAULT_COMPANION_SETTINGS;
+    assert.equal(defaults.size, "large");
+    assert.equal(currentEffect(defaults), "waves");
+    for (const effect of EFFECTS) {
+      assert.equal(currentEffect({ effect, composerGlow: true }), effect);
+      assert.equal(currentEffect({ effect, composerGlow: false }), "off");
+    }
+  });
+  it("migrates the retired effect without losing device preferences", () => {
+    const old = { effect: "stars", size: "xl", character: "claude-girl", animations: false };
+    const parsed = settings.CompanionSettingsSchema.parse(old);
+    assert.deepEqual(parsed, { ...settings.DEFAULT_COMPANION_SETTINGS, ...old, effect: "waves" });
+    assert.throws(() => settings.CompanionSettingsSchema.parse({ effect: "unknown" }));
+  });
+  it("keeps the original native footer sizes at Large and supports all four sizes", () => {
+    for (const [compact, original] of [[true, 78], [false, 118]]) {
+      assert.equal(portraitSize("large", compact, true), original);
+      const sizes = SIZES.map(preset => portraitSize(preset, compact, true));
+      assert.ok(sizes.slice(1).every((size, i) => size > sizes[i]));
+    }
+  });
+  it("keeps previous web dimensions in medium and grows each default by 15%", () => {
+    for (const [compact, previous] of [[false,96],[true,72]]) {
+      const sizes = SIZES.map(preset => portraitSize(preset, compact));
+      assert.equal(sizes[1],previous);
+      assert.equal(sizes[2],Math.round(previous*1.15));
+      assert.ok(sizes.slice(1).every((size, i) => size > sizes[i]));
+    }
+    assert.throws(() => settings.CompanionSettingsSchema.parse({ size: "unknown" }));
+  });
+});
+
+describe("wave transitions", () => {
+  const { waveMotion, colors } = loadTsModule("client/composer-glow.ts");
+  it("runs a 3.6s pass and rests only the pulse for another 1.2s", () => {
+    const step = waveMotion("running");
+    const at = seconds => step("running", seconds, false);
+    assert.ok(Math.abs(at(1.8).focus - 0.5) < 1e-6);
+    const rest = at(1.8);
+    assert.equal(rest.focus, null);
+    const end = at(1.19);
+    assert.equal(end.focus, null);
+    assert.ok(end.phase > rest.phase);
+    assert.ok(Math.abs(at(0.02).focus + 0.2) < 0.005);
+  });
+  it("keeps phase, color and amplitude continuous during rapid status changes", () => {
+    const step = waveMotion("idle");
+    const start = step("idle", 0.15, false);
+    const first = step("running", 0, false);
+    assert.equal(first.color, start.color);
+    assert.equal(first.height, start.height);
+    assert.equal(first.phase, start.phase);
+    const mid = step("running", 0.12, false);
+    assert.ok(mid.height > start.height && mid.height < waveMotion("running")("running", 0, true).height);
+    assert.ok(mid.phase > first.phase);
+    const interrupted = step("permission", 0, false);
+    assert.equal(interrupted.color, mid.color);
+    assert.equal(interrupted.phase, mid.phase);
+    assert.equal(interrupted.height, mid.height);
+    assert.equal(step("permission", 2, false).color, colors.permission);
+  });
+  it("uses the target palette immediately without movement under reduced motion", () => {
+    const step = waveMotion("idle");
+    const frame = step("running", 0.5, true);
+    assert.equal(frame.phase, 0);
+    assert.equal(frame.color, colors.running);
+    assert.equal(step("complete", 1, true).age, 0);
   });
 });

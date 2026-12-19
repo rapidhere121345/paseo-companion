@@ -1,41 +1,24 @@
-Paseo Companion adds a purely visual chat companion and desktop pet to the bottom of every interactive Paseo conversation. Choose between Whale Girl, Claude Girl, and Gemini Girl, and watch the character stay anchored above the composer while reacting live to the current conversation's agent status through poses, eye blinking, tap interactions, and completion cheers.
+Paseo Companion is a desktop pet for Paseo chats. Whale Girl, Claude Girl, or Gemini Girl shows when your coding agent is working, needs approval, or has finished a turn. Each chat follows its own agent.
 
-## How it works
+## How the pet responds
 
-The companion mounts as a per-conversation chat footer item across Desktop, Web, iOS, and Android, reflecting the active conversation's agent state by priority:
+While the agent works, the character switches to a thinking pose. A permission request or unread error takes priority, so you can tell when to return to the chat. When a foreground turn finishes successfully, the character cheers for two seconds. Cancelled and failed turns do not trigger a cheer.
 
-1. Agent requesting permission (`requiresAttention` with `attentionReason: "permission"`): attention pose.
-2. Unread agent error (`requiresAttention` with `attentionReason: "error"`): attention pose.
-3. Working, waiting, initializing, or running active background tasks: thinking pose with eye blinking.
-4. Idle while connected: idle pose with eye blinking.
-5. No active agent snapshot and no online hosts: static idle pose.
+Tap the character for a brief reaction. Every sixth tap that triggers a reaction brings up the cheer pose. The portrait stays still between expressions.
 
-The portrait stays stationary without vertical bobbing so it does not distract while reading replies. Tapping the portrait plays a brief reaction pose, and every sixth accepted tap plays a cheer pose even when animations are turned off.
+## Where does the character appear?
 
-When a foreground turn finishes cleanly, the companion plays a brief cheer pose if the event matches the active conversation and the app is in the foreground (suppressed while showing permission or error attention). Cancelled or failed turns do not trigger a cheer.
+- **Desktop and web**, including mobile browsers, place the character inside the message box by default. Wave follows the top edge and changes color with agent status. Switch to Snow, turn effects off, or disable Compact layout to move the character to the chat footer. If the editor layout is unsupported, the character falls back to the footer.
+- **Native iOS and Android apps** show the character at the lower right of the last message. It scrolls away as you read earlier replies. These apps omit editor effects and the Compact layout switch.
 
-## Setup
+## Setup and live preview
 
-Requires Paseo 0.21.0 or newer (daemon and app). Works across Desktop, Web, iOS, and Android.
+Use Paseo 0.21.0 or later on both the host and the client. Enable the plugin on the host that runs your agent. No extra account, API key, or external tool is required.
 
-No accounts, API keys, or external tools are required. After enabling the plugin, open Settings -> Plugins -> Paseo Companion to pick a character and configure visual options.
+Open **Settings → Plugins → Paseo Companion**. Pick a character and one of four sizes. The default is Large, with Wave on desktop and web. Preview Idle, Running, Approval, and Done without starting a task. Settings are saved per device. You can turn off blinking or completion cheers. Reduced motion pauses blinking and animated effects.
 
-## Settings, data access, and limits
+## What data does the plugin use?
 
-Settings are stored per device:
+The plugin reads host connectivity and agent status from Paseo. On desktop and web, it measures the editor and responds to input events without reading the text. For cheers, the host sends an event ID, time, and agent ID over the existing Paseo connection. Only a matching conversation in the foreground shows the cheer.
 
-- Character: choose Whale Girl, Claude Girl, or Gemini Girl (default: Whale Girl).
-- Animations: toggle eye blinking while the companion is active (default: on).
-- Celebrate completions: toggle a two-second cheer when the current conversation's foreground turn finishes cleanly (default: on).
-
-Data access:
-
-- The client reads Paseo's cached host list and the active conversation's agent status fields (`status`, `background`, `backgroundWork`, `requiresAttention`, `attentionReason`).
-- When completion cheers are enabled, the host broadcasts minimal foreground turn-completion signals (`eventId`, `timestamp`, and `agentId`) over the existing Paseo connection, and the client filters them to the active conversation's `agentId`.
-- The plugin does not read prompts, conversation outputs, timelines, or workspace files, and makes no external network requests.
-
-Limits:
-
-- Completion cheers trigger only when the host serving the current conversation has the plugin enabled and emits an `agentId` matching the active conversation.
-- Eye blinking pauses automatically when system Reduce Motion is active or the app moves to the background; tap reactions remain available as static pose swaps.
-- Bundled artwork includes MIT-licensed Whale Girl assets and CC BY-NC-SA 4.0-licensed Claude Girl and Gemini Girl assets, which are restricted to non-commercial use. See `README.md` for source repositories, installation commands, and development instructions.
+The plugin does not read prompts, replies, tool output, or workspace files. It sends no data to external services and makes no model calls.

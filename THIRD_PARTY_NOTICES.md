@@ -18,7 +18,7 @@ listed below.
     `whale-idle-closed.png` and `dsh-whale-state-thinking-closed.png`)
   - `client/assets/whale-girl.generated.ts` (256x256 optimized client frames)
   - `assets/icon.png` (derived from `assets/whale-girl/whale-idle-open.png`)
-  - `assets/media/chat-footer.png` and `assets/media/chat-footer-zh-CN.png` (chat footer listing screenshots depicting Whale Girl)
+  - `assets/media/chat-footer.png` and `assets/media/chat-footer-zh-CN.png` (bilingual showcase images featuring four Whale Girl poses and the live web composer)
   - The Whale Girl preview depicted in `assets/media/settings-screen.png` and `assets/media/settings-screen-zh-CN.png`
 
 ## 2. Claude Girl (`claude-girl`)
